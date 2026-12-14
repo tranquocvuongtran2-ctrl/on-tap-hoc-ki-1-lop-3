@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Góc Ôn Tập Học Kì I – Lớp 3</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Be Vietnam Pro hỗ trợ tiếng Việt sắc nét -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Be Vietnam Pro', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brandBlue: '#2563EB',
+                        brandTeal: '#0D9488',
+                        brandAmber: '#D97706',
+                        surface: '#F8FAFC',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F4F7FB;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.06) 0px, transparent 45%),
+                radial-gradient(at 100% 0%, rgba(13, 148, 136, 0.06) 0px, transparent 45%);
+            color: #0F172A;
+        }
+
+        .soft-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04), 0 1px 3px 0 rgba(15, 23, 42, 0.03);
+        }
+
+        .smooth-btn {
+            transition: all 0.16s ease;
+        }
+        .smooth-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Chế độ toàn màn hình khung bài thi (tương thích tốt cả khi nhúng iframe) */
+        .exam-stage-fullscreen {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 9999 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            border-radius: 0 !important;
+            margin: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        .exam-stage-fullscreen #player-viewport {
+            flex: 1 1 auto !important;
+            height: auto !important;
+            min-height: 0 !important;
+        }
+        .exam-stage-fullscreen iframe {
+            height: 100% !important;
+        }
+
+        /* Thanh cuộn tinh tế */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+        <!-- THANH ĐIỀU HƯỚNG NHANH & HEADER GỌN GÀNG -->
+        <header class="soft-card rounded-2xl p-4 sm:p-5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg sm:text-xl shadow-sm shrink-0">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
+                                Học kì I • Lớp 3
+                            </span>
+                            <span class="text-xs text-slate-400 hidden sm:inline">Chương trình GDPT 2018</span>
+                        </div>
+                        <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
+                            Góc Ôn Tập Học Kì I – Lớp 3
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Các nút thao tác phụ -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="switchMode('manage')" id="nav-btn-manage" class="smooth-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/80">
+                        <i class="fa-solid fa-sliders text-blue-600"></i>
+                        <span>Gắn thêm đề / Mã nhúng</span>
+                    </button>
+                    <button onclick="restoreDefaultExams()" title="Khôi phục liên kết mặc định của Tin học 3 và Công nghệ 3" class="smooth-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-slate-600 border border-slate-200">
+                        <i class="fa-solid fa-rotate-left text-slate-500"></i>
+                        <span>Khôi phục mặc định</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thanh chuyển nhanh giữa Tin học 3, Công nghệ 3 (Đề 1) và các môn mở rộng -->
+            <nav aria-label="Chuyển môn ôn tập" class="pt-3.5 flex items-center gap-2 overflow-x-auto pb-1">
+                <button onclick="selectExamTab('th-1')" id="tab-th-1" class="smooth-btn shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition">
+                    <i class="fa-solid fa-laptop-code"></i>
+                    <span>Ôn tập Tin học 3</span>
+                </button>
+
+                <button onclick="selectExamTab('cn-1')" id="tab-cn-1" class="smooth-btn shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span>Ôn tập Công nghệ 3 (Đề 1)</span>
+                </button>
+
+                <div class="h-5 w-px bg-slate-200 mx-1 shrink-0"></div>
+
+                <div id="extra-subject-pills" class="flex items-center gap-1.5">
+                    <!-- Các môn mở rộng: Toán, Tiếng Việt, Tiếng Anh, TN&XH, Đạo đức render bằng JS -->
+                </div>
+            </nav>
+        </header>
+
+        <!-- VIEW 1: KHU VỰC TRÌNH CHIẾU ĐỀ THI CHÍNH (MẶC ĐỊNH) -->
+        <div id="view-player" class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+            <!-- CỘT CHÍNH (8/12): KHUNG AZOTA PLAYER -->
+            <section id="exam-stage-card" class="xl:col-span-8 soft-card rounded-2xl overflow-hidden">
+                <!-- Thanh công cụ phía trên khung đề -->
+                <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span id="stage-subject-badge" class="px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-200 text-xs font-bold shrink-0">
+                            Tin học 3
+                        </span>
+                        <h2 id="stage-exam-title" class="font-display font-bold text-sm sm:text-base truncate text-white">
+                            Ôn tập Tin học 3 - Học kì I
+                        </h2>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                        <a id="stage-external-link" href="https://azota.vn/de-thi/na39rs" target="_blank" rel="noopener noreferrer" class="smooth-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-sky-400"></i>
+                            <span>Mở tab mới</span>
+                        </a>
+                        <button id="stage-fullscreen-btn" onclick="toggleFullscreen()" class="smooth-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">
+                            <i id="fullscreen-icon" class="fa-solid fa-expand"></i>
+                            <span id="fullscreen-label">Toàn màn hình</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Vùng hiển thị Iframe Azota -->
+                <div id="player-viewport" class="relative bg-slate-100" style="height: 820px;">
+                    <iframe
+                        id="azota-frame"
+                        src="https://azota.vn/de-thi/na39rs"
+                        title="Ôn tập Tin học 3 - Học kì I"
+                        width="100%"
+                        height="900"
+                        frameborder="0"
+                        allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope; picture-in-picture"
+                        allowfullscreen
+                        class="w-full h-full block border-0 bg-white">
+                    </iframe>
+
+                    <!-- Trạng thái khi môn mở rộng chưa gắn link Azota -->
+                    <div id="unassigned-exam-state" class="hidden h-full flex items-center justify-center p-6 bg-gradient-to-b from-slate-50 to-white">
+                        <div class="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-6 text-center shadow-sm">
+                            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl mx-auto mb-3">
+                                <i class="fa-solid fa-link"></i>
+                            </div>
+                            <h3 id="unassigned-title" class="font-display font-bold text-lg text-slate-900 mb-1">
+                                Chưa gắn đề Azota cho môn này
+                            </h3>
+                            <p class="text-sm text-slate-500 leading-relaxed mb-5">
+                                Thầy/Cô hoặc học sinh có thể dán link đề thi Azota để hiển thị trực tiếp ngay trên khung này.
+                            </p>
+                            <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                                <button onclick="openQuickAttachModal()" class="smooth-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>Gắn link Azota</span>
+                                </button>
+                                <button onclick="selectExamTab('th-1')" class="smooth-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">
+                                    <span>Về Tin học 3</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ghi chú nhỏ phía dưới khung -->
+                <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                    <span>
+                        <i class="fa-solid fa-circle-info text-blue-500 mr-1"></i>
+                        Nếu trình duyệt yêu cầu đăng nhập tài khoản Azota, hãy bấm <strong>Mở tab mới</strong> để làm bài thuận tiện nhất.
+                    </span>
+                    <span id="stage-status-text" class="font-semibold text-teal-700">Đã kết nối đề Azota</span>
+                </div>
+            </section>
+
+            <!-- CỘT PHỤ (4/12): ĐỒNG HỒ LÀM BÀI & TÓM TẮT TRỌNG TÂM -->
+            <aside class="xl:col-span-4 space-y-5">
+
+                <!-- 1. ĐỒNG HỒ ĐẾM GIỜ LÀM BÀI (CÓ THỂ BẬT / TẮT) -->
+                <div class="soft-card rounded-2xl p-5">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center">
+                                <i class="fa-solid fa-clock"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-display font-bold text-sm sm:text-base text-slate-900">Đồng hồ làm bài</h3>
+                                <p id="timer-preset-hint" class="text-xs text-slate-500">Mặc định: 35 phút (Tin học 3)</p>
+                            </div>
+                        </div>
+
+                        <!-- Công tắc Bật / Tắt đồng hồ -->
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <span id="timer-toggle-label" class="text-xs font-bold text-slate-700">Bật</span>
+                            <input type="checkbox" id="timer-enabled-toggle" checked onchange="toggleTimerEnabled(this.checked)" class="sr-only peer">
+                            <div class="w-10 h-5 bg-slate-200 peer-checked:bg-blue-600 rounded-full relative transition after:content-[''] after:w-4 after:h-4 after:bg-white after:rounded-full after:absolute after:top-0.5 after:left-0.5 peer-checked:after:translate-x-5 after:transition"></div>
+                        </label>
+                    </div>
+
+                    <div id="timer-body" class="space-y-3">
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl py-4 px-3 text-center">
+                            <div id="timer-clock" class="font-display text-4xl font-extrabold text-slate-900 tracking-wider tabular-nums">
+                                35:00
+                            </div>
+                            <p id="timer-state-text" class="text-xs font-semibold text-slate-500 mt-1">
+                                Sẵn sàng bắt đầu
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="startCountdown()" class="smooth-btn py-2 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-play"></i>
+                                <span>Bắt đầu</span>
+                            </button>
+                            <button onclick="pauseCountdown()" class="smooth-btn py-2 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-pause"></i>
+                                <span>Tạm dừng</span>
+                            </button>
+                            <button onclick="resetCountdown()" class="smooth-btn py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-rotate-right"></i>
+                                <span>Đặt lại</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="timer-disabled-note" class="hidden py-4 px-3 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-500">
+                        Đồng hồ đang được tắt. Bật công tắc ở góc trên nếu muốn đếm giờ làm bài.
+                    </div>
+                </div>
+
+                <!-- 2. THẺ TÓM TẮT NHANH NỘI DUNG TRỌNG TÂM CỦA MÔN ĐANG CHỌN -->
+                <div class="soft-card rounded-2xl p-5">
+                    <div class="flex items-center justify-between gap-2 mb-3.5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 border border-teal-100 flex items-center justify-center">
+                                <i class="fa-solid fa-list-check"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-display font-bold text-sm sm:text-base text-slate-900">Nội dung trọng tâm</h3>
+                                <p id="summary-subtitle" class="text-xs text-slate-500">Kiến thức cốt lõi ôn tập HKI</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="subject-summary-content" class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <!-- Nội dung tóm tắt render động theo môn đang chọn -->
+                    </div>
+                </div>
+
+            </aside>
+        </div>
+
+        <!-- VIEW 2: GẮN THÊM ĐỀ / MÃ NHÚNG WEBSITE -->
+        <section id="view-manage" class="hidden space-y-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900">Quản lý đề Azota & Mã nhúng</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Thêm liên kết đề thi cho các môn hoặc lấy mã nhúng toàn trang vào website</p>
+                </div>
+                <button onclick="switchMode('player')" class="smooth-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Quay lại khung làm bài</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <!-- Form thêm/cập nhật link đề Azota -->
+                <div class="lg:col-span-6 soft-card rounded-2xl p-5">
+                    <h3 class="font-display font-bold text-base text-slate-900 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-link text-blue-600"></i>
+                        <span>Gắn hoặc thêm link đề Azota</span>
+                    </h3>
+                    <form onsubmit="handleManageFormSubmit(event)" class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Chọn môn học</label>
+                            <select id="manage-subject-select" onchange="onManageSubjectChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 focus:outline-none focus:border-blue-500">
+                                <!-- Options render bằng JS -->
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Tên hiển thị đề thi</label>
+                            <input type="text" id="manage-title-input" required placeholder="Ví dụ: Ôn tập Tin học 3 - Học kì I" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:border-blue-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Link Azota hoặc đoạn mã &lt;iframe&gt;</label>
+                            <textarea id="manage-url-input" rows="3" placeholder="Dán https://azota.vn/de-thi/... hoặc nguyên thẻ <iframe> từ Azota" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 focus:outline-none focus:border-blue-500"></textarea>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-2 pt-1">
+                            <button type="submit" class="smooth-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">
+                                <i class="fa-solid fa-check"></i>
+                                <span>Lưu và mở đề</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Mã nhúng toàn trang vào website trường / Google Sites -->
+                <div class="lg:col-span-6 soft-card rounded-2xl p-5">
+                    <h3 class="font-display font-bold text-base text-slate-900 mb-1 flex items-center gap-2">
+                        <i class="fa-solid fa-code text-teal-600"></i>
+                        <span>Mã nhúng trang ôn tập vào Website / Google Sites</span>
+                    </h3>
+                    <p class="text-xs text-slate-500 mb-3">
+                        Thay <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 font-semibold">DUONG_DAN_TRANG_WEB</code> bằng đường link sau khi xuất bản file HTML này lên web.
+                    </p>
+
+                    <textarea id="page-embed-textarea" readonly rows="5" class="w-full p-3.5 rounded-xl bg-slate-900 text-emerald-300 font-mono text-xs leading-relaxed focus:outline-none mb-3"><iframe width="100%" height="960" src="DUONG_DAN_TRANG_WEB" title="Góc Ôn Tập Học Kì I - Lớp 3" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="border-radius:16px;"></iframe></textarea>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs text-slate-500">Hỗ trợ tốt trên mọi trình duyệt &amp; thiết bị di động.</span>
+                        <button onclick="copyEmbedSnippet()" class="smooth-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>Sao chép mã nhúng</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- MODAL GẮN NHANH LINK CHO MÔN MỞ RỘNG -->
+    <div id="quick-attach-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3.5">
+                <h3 id="quick-modal-title" class="font-display font-bold text-base text-slate-900">Gắn link đề Azota</h3>
+                <button onclick="closeQuickAttachModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="saveQuickAttach(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tên đề ôn tập</label>
+                    <input type="text" id="quick-title-input" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Link Azota hoặc mã &lt;iframe&gt;</label>
+                    <textarea id="quick-url-input" rows="3" required placeholder="https://azota.vn/de-thi/..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeQuickAttachModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold">Hủy</button>
+                    <button type="submit" class="smooth-btn px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold">Lưu &amp; Mở ngay</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- THÔNG BÁO GỌN GÀNG -->
+    <div id="toast-bar" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 transition-all duration-200 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 text-xs sm:text-sm font-semibold">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toast-msg">Đã lưu</span>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'lop3_hk1_azota_hub_v2';
+
+        // Dữ liệu đề thi mặc định theo đúng yêu cầu:
+        // - Tin học 3: https://azota.vn/de-thi/na39rs (35 phút)
+        // - Công nghệ 3: Chỉ giữ 1 đề duy nhất (Đề 1) với link https://azota.vn/de-thi/qmj02n (30 phút)
+        // - Các môn khác: Giữ ở dạng thẻ mở rộng / gắn link Azota tùy chọn
+        const DEFAULT_ITEMS = [
+            {
+                id: 'th-1',
+                subjectId: 'tin-hoc',
+                shortLabel: 'Ôn tập Tin học 3',
+                badge: 'Tin học 3',
+                title: 'Ôn tập Tin học 3 - Học kì I',
+                url: 'https://azota.vn/de-thi/na39rs',
+                minutes: 35,
+                isPrimary: true,
+                summarySubtitle: 'Trọng tâm kiểm tra HKI (4 bài)',
+                summaryItems: [
+                    { tag: 'Bài 3', text: '<strong>Máy tính và em:</strong> Các bộ phận máy tính để bàn, thiết bị thông minh, tư thế ngồi đúng & an toàn.' },
+                    { tag: 'Bài 4', text: '<strong>Làm việc với máy tính:</strong> Thao tác chuột (nháy, nháy đúp, kéo thả), mở phần mềm và tắt máy an toàn.' },
+                    { tag: 'Bài 5', text: '<strong>Sử dụng bàn phím:</strong> Hàng phím cơ sở (phím gai F, J), đặt tay 10 ngón và luyện gõ đúng ngón.' },
+                    { tag: 'Bài 7', text: '<strong>Sắp xếp để dễ tìm:</strong> Phân loại đồ vật, dữ liệu theo đặc điểm chung để tìm kiếm nhanh.' }
+                ]
+            },
+            {
+                id: 'cn-1',
+                subjectId: 'cong-nghe',
+                shortLabel: 'Ôn tập Công nghệ 3 (Đề 1)',
+                badge: 'Công nghệ 3 • Đề 1',
+                title: 'Đề 1 - Ôn tập Công nghệ 3 (HKI)',
+                url: 'https://azota.vn/de-thi/qmj02n',
+                minutes: 30,
+                isPrimary: true,
+                summarySubtitle: 'Trọng tâm Đề 1 (Trắc nghiệm & Tự luận)',
+                summaryItems: [
+                    { tag: 'Mục 1', text: '<strong>Sản phẩm công nghệ &amp; đối tượng tự nhiên:</strong> Phân biệt sản phẩm do con người tạo ra với vật thể tự nhiên.' },
+                    { tag: 'Mục 2', text: '<strong>Đèn học &amp; Quạt điện:</strong> Nhận biết bộ phận, các bước sử dụng đúng và xử lí tình huống an toàn.' },
+                    { tag: 'Mục 3', text: '<strong>Máy thu thanh &amp; Ti vi:</strong> Tác dụng, nút điều khiển ti vi, tư thế xem bảo vệ mắt và gắn kết gia đình.' },
+                    { tag: 'Tự luận', text: '<strong>Vận dụng thực tế:</strong> Nêu bước dùng thiết bị, mối quan hệ đài phát/truyền hình và xử lí an toàn điện.' }
+                ]
+            },
+            {
+                id: 'toan-ext',
+                subjectId: 'toan',
+                shortLabel: 'Toán 3',
+                badge: 'Toán 3',
+                title: 'Ôn tập Toán 3 - Học kì I',
+                url: '',
+                minutes: 35,
+                isPrimary: false,
+                summarySubtitle: 'Môn mở rộng (Gắn link Azota khi cần)',
+                summaryItems: [
+                    { tag: 'Tính toán', text: 'Ôn luyện các phép tính trong phạm vi 1 000, bảng nhân chia và thứ tự thực hiện phép tính.' },
+                    { tag: 'Hình học', text: 'Nhận biết điểm, đoạn thẳng, góc vuông, hình vuông, hình chữ nhật và khối trụ, khối cầu.' },
+                    { tag: 'Tùy chọn', text: 'Nhấn <strong>Gắn link Azota</strong> để nhúng đề kiểm tra Toán 3 của lớp.' }
+                ]
+            },
+            {
+                id: 'tv-ext',
+                subjectId: 'tieng-viet',
+                shortLabel: 'Tiếng Việt 3',
+                badge: 'Tiếng Việt 3',
+                title: 'Ôn tập Tiếng Việt 3 - Học kì I',
+                url: '',
+                minutes: 35,
+                isPrimary: false,
+                summarySubtitle: 'Môn mở rộng (Gắn link Azota khi cần)',
+                summaryItems: [
+                    { tag: 'Đọc & Viết', text: 'Đọc hiểu văn bản, chính tả, từ ngữ chỉ sự vật, hoạt động, đặc điểm và câu kể.' },
+                    { tag: 'Tùy chọn', text: 'Nhấn <strong>Gắn link Azota</strong> để nhúng đề ôn tập Tiếng Việt 3.' }
+                ]
+            },
+            {
+                id: 'ta-ext',
+                subjectId: 'tieng-anh',
+                shortLabel: 'Tiếng Anh 3',
+                badge: 'Tiếng Anh 3',
+                title: 'Ôn tập Tiếng Anh 3 - Học kì I',
+                url: '',
+                minutes: 35,
+                isPrimary: false,
+                summarySubtitle: 'Môn mở rộng (Gắn link Azota khi cần)',
+                summaryItems: [
+                    { tag: 'Từ vựng & Mẫu câu', text: 'Ôn tập từ vựng chủ đề quen thuộc và mẫu câu giao tiếp cơ bản Học kì I.' },
+                    { tag: 'Tùy chọn', text: 'Nhấn <strong>Gắn link Azota</strong> để nhúng đề Tiếng Anh 3 trên Azota.' }
+                ]
+            },
+            {
+                id: 'tnxh-ext',
+                subjectId: 'tnxh',
+                shortLabel: 'TN&XH 3',
+                badge: 'TN&XH 3',
+                title: 'Ôn tập Tự nhiên & Xã hội 3 - Học kì I',
+                url: '',
+                minutes: 30,
+                isPrimary: false,
+                summarySubtitle: 'Môn mở rộng (Gắn link Azota khi cần)',
+                summaryItems: [
+                    { tag: 'Khám phá', text: 'Gia đình, trường học, cộng đồng địa phương và giữ gìn vệ sinh, an toàn sức khỏe.' },
+                    { tag: 'Tùy chọn', text: 'Nhấn <strong>Gắn link Azota</strong> để nhúng đề TN&amp;XH 3.' }
+                ]
+            },
+            {
+                id: 'dd-ext',
+                subjectId: 'dao-duc',
+                shortLabel: 'Đạo đức 3',
+                badge: 'Đạo đức 3',
+                title: 'Ôn tập Đạo đức 3 - Học kì I',
+                url: '',
+                minutes: 30,
+                isPrimary: false,
+                summarySubtitle: 'Môn mở rộng (Gắn link Azota khi cần)',
+                summaryItems: [
+                    { tag: 'Rèn luyện', text: 'Yêu thương, quan tâm, giữ lời hứa, tôn trọng sự khác biệt và bảo vệ đồ dùng.' },
+                    { tag: 'Tùy chọn', text: 'Nhấn <strong>Gắn link Azota</strong> để nhúng đề Đạo đức 3.' }
+                ]
+            }
+        ];
+
+        let items = [];
+        let activeItemId = 'th-1';
+        let isFullscreen = false;
+
+        // Trạng thái đồng hồ đếm ngược
+        let timerEnabled = true;
+        let timerSeconds = 35 * 60;
+        let initialSeconds = 35 * 60;
+        let timerInterval = null;
+
+        function loadState() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed.items) && parsed.items.length > 0) {
+                        items = parsed.items;
+                    } else {
+                        items = cloneDefaults();
+                    }
+                    if (typeof parsed.timerEnabled === 'boolean') {
+                        timerEnabled = parsed.timerEnabled;
+                    }
+                } catch (err) {
+                    items = cloneDefaults();
+                }
+            } else {
+                items = cloneDefaults();
+            }
+
+            // Đảm bảo luôn có Tin học 3 và Công nghệ 3 (Đề 1)
+            if (!items.some(i => i.id === 'th-1')) {
+                items.unshift(cloneDefaults()[0]);
+            }
+            if (!items.some(i => i.id === 'cn-1')) {
+                items.splice(1, 0, cloneDefaults()[1]);
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                items,
+                timerEnabled
+            }));
+        }
+
+        function cloneDefaults() {
+            return JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        }
+
+        function restoreDefaultExams() {
+            items = cloneDefaults();
+            timerEnabled = true;
+            saveState();
+            const toggleEl = document.getElementById('timer-enabled-toggle');
+            toggleEl.checked = true;
+            applyTimerEnabledUI(true);
+            renderExtraPills();
+            populateManageSubjectSelect();
+            selectExamTab('th-1');
+            showToast('Đã khôi phục mặc định Tin học 3 & Công nghệ 3 (Đề 1)');
+        }
+
+        // Trích xuất URL từ link thuần hoặc thẻ <iframe>
+        function parseAzotaInput(input) {
+            const val = (input || '').trim();
+            if (!val) return '';
+            const match = val.match(/src\s*=\s*["']([^"']+)["']/i);
+            return match && match[1] ? match[1].trim() : val;
+        }
+
+        // Chuyển đổi giữa chế độ Trình chiếu đề thi và Gắn thêm đề / Mã nhúng
+        function switchMode(mode) {
+            const playerView = document.getElementById('view-player');
+            const manageView = document.getElementById('view-manage');
+            const navManageBtn = document.getElementById('nav-btn-manage');
+
+            if (mode === 'manage') {
+                playerView.classList.add('hidden');
+                manageView.classList.remove('hidden');
+                navManageBtn.classList.add('ring-2', 'ring-blue-300', 'bg-blue-50', 'text-blue-700');
+                populateManageSubjectSelect();
+                onManageSubjectChange();
+            } else {
+                manageView.classList.add('hidden');
+                playerView.classList.remove('hidden');
+                navManageBtn.classList.remove('ring-2', 'ring-blue-300', 'bg-blue-50', 'text-blue-700');
+            }
+        }
+
+        function renderExtraPills() {
+            const container = document.getElementById('extra-subject-pills');
+            const extraItems = items.filter(i => !i.isPrimary);
+
+            container.innerHTML = extraItems.map(item => {
+                const isSelected = item.id === activeItemId;
+                const hasUrl = Boolean(item.url && item.url.trim());
+                const activeStyle = isSelected
+                    ? 'bg-slate-900 text-white shadow-sm'
+                    : 'bg-slate-100 hover:bg-slate-200/80 text-slate-600';
+
+                return `
+                    <button onclick="selectExamTab('${item.id}')" id="tab-${item.id}" class="smooth-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition ${activeStyle}">
+                        <span>${item.shortLabel}</span>
+                        ${hasUrl ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>' : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function updatePrimaryTabsStyle() {
+            ['th-1', 'cn-1'].forEach(id => {
+                const btn = document.getElementById(`tab-${id}`);
+                if (!btn) return;
+                const isSelected = id === activeItemId;
+                if (id === 'th-1') {
+                    btn.className = isSelected
+                        ? 'smooth-btn shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-blue-600 text-white shadow-sm'
+                        : 'smooth-btn shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/70';
+                } else {
+                    btn.className = isSelected
+                        ? 'smooth-btn shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-teal-600 text-white shadow-sm'
+                        : 'smooth-btn shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200/70';
+                }
+            });
+            renderExtraPills();
+        }
+
+        function selectExamTab(itemId) {
+            switchMode('player');
+            const item = items.find(i => i.id === itemId);
+            if (!item) return;
+
+            activeItemId = item.id;
+            updatePrimaryTabsStyle();
+
+            document.getElementById('stage-subject-badge').textContent = item.badge;
+            document.getElementById('stage-exam-title').textContent = item.title;
+
+            const iframe = document.getElementById('azota-frame');
+            const unassignedBox = document.getElementById('unassigned-exam-state');
+            const externalLink = document.getElementById('stage-external-link');
+            const statusText = document.getElementById('stage-status-text');
+
+            const cleanUrl = (item.url || '').trim();
+            if (cleanUrl) {
+                iframe.src = cleanUrl;
+                iframe.title = item.title;
+                iframe.classList.remove('hidden');
+                unassignedBox.classList.add('hidden');
+                externalLink.href = cleanUrl;
+                externalLink.classList.remove('opacity-50', 'pointer-events-none');
+                statusText.textContent = 'Đang hiển thị đề thi Azota';
+                statusText.className = 'font-semibold text-teal-700';
+            } else {
+                iframe.src = 'about:blank';
+                iframe.classList.add('hidden');
+                unassignedBox.classList.remove('hidden');
+                document.getElementById('unassigned-title').textContent = `Chưa gắn link cho ${item.shortLabel}`;
+                externalLink.href = 'https://azota.vn';
+                statusText.textContent = 'Chưa có liên kết Azota';
+                statusText.className = 'font-semibold text-amber-600';
+            }
+
+            // Cập nhật thời gian đồng hồ phù hợp theo môn đang chọn
+            const mins = item.minutes || 35;
+            initialSeconds = mins * 60;
+            pauseCountdown();
+            timerSeconds = initialSeconds;
+            renderClock();
+            document.getElementById('timer-preset-hint').textContent = `Mặc định: ${mins} phút (${item.shortLabel})`;
+            document.getElementById('timer-state-text').textContent = 'Sẵn sàng bắt đầu';
+
+            // Cập nhật thẻ tóm tắt nội dung trọng tâm
+            renderSummaryCard(item);
+        }
+
+        function renderSummaryCard(item) {
+            document.getElementById('summary-subtitle').textContent = item.summarySubtitle || 'Nội dung ôn tập Học kì I';
+            const container = document.getElementById('subject-summary-content');
+            const list = item.summaryItems || [];
+
+            container.innerHTML = list.map(entry => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start gap-2.5">
+                    <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] font-bold text-blue-700 shrink-0 mt-0.5">
+                        ${entry.tag}
+                    </span>
+                    <p class="text-xs sm:text-[13px] text-slate-700">${entry.text}</p>
+                </div>
+            `).join('');
+        }
+
+        // Toàn màn hình cho khu vực trình chiếu đề thi
+        function toggleFullscreen() {
+            const stage = document.getElementById('exam-stage-card');
+            const icon = document.getElementById('fullscreen-icon');
+            const label = document.getElementById('fullscreen-label');
+
+            isFullscreen = !isFullscreen;
+            if (isFullscreen) {
+                stage.classList.add('exam-stage-fullscreen');
+                icon.classList.replace('fa-expand', 'fa-compress');
+                label.textContent = 'Thu nhỏ';
+                document.body.style.overflow = 'hidden';
+            } else {
+                stage.classList.remove('exam-stage-fullscreen');
+                icon.classList.replace('fa-compress', 'fa-expand');
+                label.textContent = 'Toàn màn hình';
+                document.body.style.overflow = '';
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isFullscreen) {
+                toggleFullscreen();
+            }
+        });
+
+        // Đồng hồ đếm ngược
+        function renderClock() {
+            const m = Math.floor(timerSeconds / 60);
+            const s = timerSeconds % 60;
+            document.getElementById('timer-clock').textContent =
+                `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function startCountdown() {
+            if (!timerEnabled || timerInterval) return;
+            document.getElementById('timer-state-text').textContent = 'Đang đếm giờ làm bài...';
+            timerInterval = setInterval(() => {
+                if (timerSeconds > 0) {
+                    timerSeconds--;
+                    renderClock();
+                } else {
+                    pauseCountdown();
+                    document.getElementById('timer-state-text').textContent = 'Đã hết giờ làm bài';
+                    showToast('Đã hết thời gian làm bài, em hãy kiểm tra và nộp bài nhé.');
+                }
+            }, 1000);
+        }
+
+        function pauseCountdown() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                document.getElementById('timer-state-text').textContent = 'Đã tạm dừng';
+            }
+        }
+
+        function resetCountdown() {
+            pauseCountdown();
+            timerSeconds = initialSeconds;
+            renderClock();
+            document.getElementById('timer-state-text').textContent = 'Sẵn sàng bắt đầu';
+        }
+
+        function toggleTimerEnabled(checked) {
+            timerEnabled = checked;
+            if (!checked) {
+                pauseCountdown();
+            }
+            applyTimerEnabledUI(checked);
+            saveState();
+        }
+
+        function applyTimerEnabledUI(enabled) {
+            document.getElementById('timer-toggle-label').textContent = enabled ? 'Bật' : 'Tắt';
+            document.getElementById('timer-body').classList.toggle('hidden', !enabled);
+            document.getElementById('timer-disabled-note').classList.toggle('hidden', enabled);
+        }
+
+        // Quản lý gắn link trong tab "Gắn thêm đề / Mã nhúng"
+        function populateManageSubjectSelect() {
+            const select = document.getElementById('manage-subject-select');
+            select.innerHTML = items.map(item => `
+                <option value="${item.id}" ${item.id === activeItemId ? 'selected' : ''}>
+                    ${item.shortLabel} — ${item.title}
+                </option>
+            `).join('');
+        }
+
+        function onManageSubjectChange() {
+            const id = document.getElementById('manage-subject-select').value;
+            const found = items.find(i => i.id === id);
+            if (!found) return;
+            document.getElementById('manage-title-input').value = found.title;
+            document.getElementById('manage-url-input').value = found.url || '';
+        }
+
+        function handleManageFormSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('manage-subject-select').value;
+            const title = document.getElementById('manage-title-input').value.trim();
+            const parsedUrl = parseAzotaInput(document.getElementById('manage-url-input').value);
+
+            const idx = items.findIndex(i => i.id === id);
+            if (idx !== -1) {
+                items[idx].title = title || items[idx].title;
+                items[idx].url = parsedUrl;
+                saveState();
+                selectExamTab(id);
+                showToast(`Đã cập nhật liên kết cho ${items[idx].shortLabel}`);
+            }
+        }
+
+        // Modal gắn nhanh cho môn mở rộng
+        function openQuickAttachModal() {
+            const current = items.find(i => i.id === activeItemId);
+            if (!current) return;
+            document.getElementById('quick-modal-title').textContent = `Gắn link Azota — ${current.shortLabel}`;
+            document.getElementById('quick-title-input').value = current.title;
+            document.getElementById('quick-url-input').value = current.url || '';
+            document.getElementById('quick-attach-modal').classList.remove('hidden');
+        }
+
+        function closeQuickAttachModal() {
+            document.getElementById('quick-attach-modal').classList.add('hidden');
+        }
+
+        function saveQuickAttach(e) {
+            e.preventDefault();
+            const title = document.getElementById('quick-title-input').value.trim();
+            const parsedUrl = parseAzotaInput(document.getElementById('quick-url-input').value);
+            const idx = items.findIndex(i => i.id === activeItemId);
+
+            if (idx !== -1) {
+                items[idx].title = title || items[idx].title;
+                items[idx].url = parsedUrl;
+                saveState();
+                closeQuickAttachModal();
+                selectExamTab(activeItemId);
+                showToast('Đã gắn link đề thi thành công');
+            }
+        }
+
+        // Sao chép mã nhúng toàn trang
+        function copyEmbedSnippet() {
+            const box = document.getElementById('page-embed-textarea');
+            box.select();
+            box.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            showToast('Đã sao chép mã nhúng HTML');
+        }
+
+        // Toast thông báo
+        let toastTimer = null;
+        function showToast(message) {
+            const bar = document.getElementById('toast-bar');
+            document.getElementById('toast-msg').textContent = message;
+            bar.classList.remove('translate-y-16', 'opacity-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                bar.classList.add('translate-y-16', 'opacity-0');
+            }, 2600);
+        }
+
+        // Khởi tạo
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            document.getElementById('timer-enabled-toggle').checked = timerEnabled;
+            applyTimerEnabledUI(timerEnabled);
+            renderExtraPills();
+            selectExamTab('th-1');
+        });
+    </script>
+</body>
+</html>
